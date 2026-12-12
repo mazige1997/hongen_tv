@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme.dart';
+
 /// TV 遥控（D-pad）导航支持。
 ///
 /// Flutter 把 DPAD 方向键映射为箭头键事件走默认焦点遍历；
