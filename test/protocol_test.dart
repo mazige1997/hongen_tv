@@ -76,8 +76,9 @@ void main() {
   test('buildSignedUrl: special=false 走普通模式并保留 ext', () {
     final url = Signer.buildSignedUrl('https://api.ihuman.com/v1/x', {'b': '2'},
         {'c': '3'}, special: false);
-    final expected = base64.encode(
-        sha256.convert(utf8.encode('iZxtZVvL8yAvL8azb=2')).bytes);
+    // u0.b: sign 写入 URL 前同样按 Java URLEncoder 编码（+ / = 会转义）。
+    final expected = javaUrlEncode(base64.encode(
+        sha256.convert(utf8.encode('iZxtZVvL8yAvL8azb=2')).bytes));
     expect(url.contains('sign=$expected'), isTrue, reason: url);
     expect(url.contains('c=3'), isTrue, reason: url);
   });
