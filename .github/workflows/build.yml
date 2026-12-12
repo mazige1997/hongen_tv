@@ -199,7 +199,10 @@ jobs:
 
           APK32="$APK_DIR/app-armeabi-v7a-release.apk"
           APK64="$APK_DIR/app-arm64-v8a-release.apk"
+          # universal 包命名随工具链变化：旧版 app-universal-release.apk，
+          # Flutter 3.24 + AGP 8 下为 app-release.apk。按存在性自动探测。
           APKUNI="$APK_DIR/app-universal-release.apk"
+          if [ ! -f "$APKUNI" ]; then APKUNI="$APK_DIR/app-release.apk"; fi
           COUNT=$(find "$APK_DIR" -maxdepth 1 -name '*.apk' | wc -l)
           if [ "$COUNT" -ne 3 ]; then
             echo "::error::期望 3 个 APK（v7a/arm64/universal），实得 $COUNT 个"
