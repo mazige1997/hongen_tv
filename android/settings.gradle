@@ -13,6 +13,8 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        // GitHub runner 直连 Maven Central 偶发 429，镜像前置避免依赖解析中断。
+        maven { url 'https://maven.aliyun.com/repository/public' }
         google()
         mavenCentral()
         gradlePluginPortal()

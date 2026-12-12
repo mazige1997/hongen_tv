@@ -134,6 +134,30 @@ jobs:
           } > android/local.properties
           echo "flutter.sdk=$FLUTTER_SDK"
 
+      # Flutter SDK 的 included build（:gradle:compileGroovy）自带仓库配置，
+      # 直连 Maven Central 在 GitHub runner 上会 429。用 init script 给所有 build
+      # （含 included build）前置阿里云镜像，避免只改项目 build.gradle 不生效。
+      - name: 配置 Gradle 国内镜像
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/aliyun-mirror.gradle" <<'EOF'
+          def MIRROR = 'https://maven.aliyun.com/repository/public'
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              maven { url MIRROR }
+            }
+          }
+          allprojects {
+            buildscript.repositories {
+              maven { url MIRROR }
+            }
+            repositories {
+              maven { url MIRROR }
+            }
+          }
+          EOF
+          echo "Gradle 镜像 init script 已写入"
+
       - name: 环境信息
         run: |
           java -version
@@ -143,7 +167,7 @@ jobs:
         run: flutter pub get
 
       - name: 构建 Release APK（含 ABI 拆分与 universal）
-        # CI 偶发 Maven/Pub 网络抖动会导致插件解析整批失败；清理元数据缓存后最多重试 3 次。
+        # Maven Central 偶发 429；镜像已前置，失败时保留已下载缓存并退避重试，不清缓存。
         run: |
           ok=0
           for attempt in 1 2 3; do
@@ -155,12 +179,9 @@ jobs:
             fi
             echo "::endgroup::"
             if [ "$attempt" -lt 3 ]; then
-              echo "::warning::第 $attempt 次构建失败，清理 Gradle 元数据缓存后重试"
-              rm -rf "$HOME/.gradle/caches/modules-2/metadata-*" \
-                     "$HOME/.gradle/caches/jars-9" \
-                     "$HOME/.gradle/caches/transforms-*"
+              echo "::warning::第 $attempt 次构建失败，30 秒后退避重试（保留缓存）"
               ./android/gradlew --stop > /dev/null 2>&1 || true
-              sleep 5
+              sleep 30
             fi
           done
           if [ "$ok" -ne 1 ]; then
