@@ -60,7 +60,7 @@ class Signer {
     if (query != null && query.isNotEmpty) {
       url += sortedParamString(query, urlEncodeValues: true);
       url +=
-          '&sign=${DigestUtils.javaUrlEncode(getSign(query, special: special, key: key))}';
+          '&sign=${javaUrlEncode(getSign(query, special: special, key: key))}';
     }
     if (generalParams != null) {
       if (special) {
@@ -81,7 +81,7 @@ class Signer {
     for (final k in keys) {
       var v = params[k] ?? '';
       if (v.isNotEmpty) {
-        if (urlEncodeValues) v = DigestUtils.javaUrlEncode(v);
+        if (urlEncodeValues) v = javaUrlEncode(v);
         parts.add('$k=$v');
       } else {
         parts.add('$k=');
@@ -91,7 +91,7 @@ class Signer {
   }
 
   /// u0.b: URL 编码单个值 (sign 值写入 URL 前编码)。
-  static String urlEncodeValue(String s) => DigestUtils.javaUrlEncode(s);
+  static String urlEncodeValue(String s) => javaUrlEncode(s);
 
   /// x6.a.c 的密钥切片: key[2:6]+key[8:15]+key[10:13]+key[25:27] (总长16, 区间重叠)。
   static String _keyFragment(String key) =>
@@ -100,7 +100,7 @@ class Signer {
       key.substring(10, 13) +
       key.substring(25, 27);
 
-  static List<int> _utf8(String s) => _utf8enc.convert(s);
+  static List<int> _utf8(String s) => _utf8enc.encode(s);
 }
 
 const _utf8enc = Utf8Codec();

@@ -93,5 +93,5 @@ bool rsaVerifySha256(
     Uint8List data, Uint8List signature, RSAPublicKey publicKey) {
   final signer = RSASigner(SHA256Digest(), '0609608648016503040201');
   signer.init(false, PublicKeyParameter<RSAPublicKey>(publicKey));
-  return signer.verifySignature(data, signature);
+  return signer.verifySignature(data, RSASignature(signature));
 }

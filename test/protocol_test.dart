@@ -44,7 +44,7 @@ void main() {
     final sign = Signer.signNormal({'uid': '123', 'appid': '1'});
     final frag = 'iZxtZVvL8yAvL8az';
     final expected =
-        base64.encode(sha256.convert(utf8.encode('$fragappid=1&uid=123')).bytes);
+        base64.encode(sha256.convert(utf8.encode('${frag}appid=1&uid=123')).bytes);
     expect(sign, expected);
   });
 
@@ -59,7 +59,7 @@ void main() {
     expect(Signer.signSpecial({}), '');
   });
 
-  test('buildSignedUrl: DSL GET 特殊签名 + ext 移除 sessionId/sdkversion (u6.k$h.a)', () {
+  test('buildSignedUrl: DSL GET 特殊签名 + ext 移除 sessionId/sdkversion (u6.k\$h.a)', () {
     // y6.e/y6.d 实际传参 p9=true -> special 模式 + ext 移除 sessionId/sdkversion
     final url = Signer.buildSignedUrl('https://api.ihuman.com/v1/x', {'b': '2'},
         {'sessionId': '1', 'sdkversion': '6.7.87', 'c': '3'});
