@@ -11,6 +11,9 @@ class IHResponse {
 
   bool get isSuccess => code == 0;
 
+  /// 兼容别名：UI 层沿用的 .data 等价于现网字段 .result。
+  dynamic get data => result;
+
   /// code 字段健壮解析（int / double / 纯数字字符串；非法 -> -1）。
   static int parseCode(Object? raw) {
     if (raw is int) return raw;
