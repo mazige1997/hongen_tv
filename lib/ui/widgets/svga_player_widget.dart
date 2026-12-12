@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
@@ -119,7 +120,7 @@ class _SvgaPlayerWidgetState extends State<SvgaPlayerWidget> {
             }
           } else if (f.name.startsWith('images/')) {
             images[f.name.substring('images/'.length)] =
-                MemoryImage(f.content as List<int>);
+                MemoryImage(Uint8List.fromList(f.content as List<int>));
           }
         }
       }

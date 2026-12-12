@@ -55,12 +55,13 @@ const String kBaseDefault = 'https://api.ihuman.com';
 /// x6.b.a(): 按 SDK 环境选 host；未显式返回的环境走生产/缺省。
 String hostFor(String module, Env env) {
   final h = kModuleHosts[module];
+  if (h == null || h.isEmpty) return kBaseDefault;
   final chosen = switch (env) {
-    Env.production => h![0],
-    Env.staging => h![1],
-    Env.dev => h![2],
+    Env.production => h[0],
+    Env.staging => h.length > 1 ? h[1] : null,
+    Env.dev => h.length > 2 ? h[2] : null,
   };
-  var host = chosen ?? h![0] ?? kBaseDefault;
+  var host = chosen ?? h[0] ?? kBaseDefault;
   if (!host.endsWith('/')) host += '/';
   return host;
 }

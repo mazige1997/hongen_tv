@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
     })
         : Future.value();
 
-    await Future.wait<void>([recF, msgF, mallF]).catchError((_) {});
+    await Future.wait<void>([recF, msgF, mallF]).catchError((_) => <void>[]);
     _loading = false;
 
     if (mounted) {

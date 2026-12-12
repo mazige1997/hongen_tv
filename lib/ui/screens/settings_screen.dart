@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../state/app_session.dart';
 import '../navigation/dpad.dart';
 import '../theme.dart';
-import '../widgets/tv_widgets.dart';
 import 'login_screen.dart';
 
 /// 设置页 —— 设备信息（deviceId/sessionId/UA/地区/渠道）、退出登录、

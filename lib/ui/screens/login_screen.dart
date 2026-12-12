@@ -26,7 +26,6 @@ class _LoginScreenState extends State<LoginScreen> {
   String _smsCode = '';
   String _status = '';
   bool _busy = false;
-  bool _smsSent = false;
   /// 当前键盘输入的目标字段（TV UX: 高亮指示活跃行）
   String _activeField = 'mobile';
 
@@ -72,7 +71,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _smsSent = r.isSuccess;
       _status = r.isSuccess ? '验证码已发送' : '发送失败: ${r.message}';
     });
   }
@@ -223,7 +221,6 @@ class _LoginScreenState extends State<LoginScreen> {
         TvFocusable(
           onSelect: () => setState(() {
             _smsMode = true;
-            _smsSent = false;
           }),
           builder: (_, f) => _tab(s, '短信登录', f, _smsMode),
         ),

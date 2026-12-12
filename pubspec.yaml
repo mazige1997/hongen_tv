@@ -19,6 +19,7 @@ dependencies:
   # 存储
   shared_preferences: ^2.2.2
   path_provider: ^2.1.1
+  path: ^1.9.0
   # 锁定 3.1.0：3.2.0 的 Android build.gradle 依赖 flutter 扩展（需新版 Flutter/AGP），
   # 与本项目 Gradle 7.6.3 + AGP 7.4.2 不兼容；3.1.0 使用硬编码 compileSdk 34。
   sqflite_sqlcipher: 3.1.0
