@@ -147,11 +147,13 @@ jobs:
               maven { url MIRROR }
             }
           }
-          allprojects {
-            buildscript.repositories {
+          // allprojects 只覆盖主 build，覆盖不到 Flutter SDK included build(:gradle)。
+          // beforeProject 对每个 build(含 included build)的每个 project 触发，统一前置镜像。
+          gradle.beforeProject { project ->
+            project.buildscript.repositories {
               maven { url MIRROR }
             }
-            repositories {
+            project.repositories {
               maven { url MIRROR }
             }
           }
