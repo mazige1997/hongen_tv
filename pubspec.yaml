@@ -1,0 +1,37 @@
+name: hongen_tv
+description: >-
+  洪恩识字 Android TV 客户端 —— 基于对 com.hongen.app.word 4.5.3
+  (iHuman SDK 6.7.87) 的协议逆向还原实现。全部协议逻辑（签名/加密/参数/端点）
+  均来自设备 dump dex 的静态分析并以真实服务器验证。
+publish_to: "none"
+version: 4.5.3+453
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 协议层
+  dio: ^5.4.0
+  crypto: ^3.0.3
+  pointycastle: ^3.9.1
+  # 存储
+  shared_preferences: ^2.2.2
+  path_provider: ^2.1.1
+  sqflite_sqlcipher: ^3.1.0
+  # 动画/视频播放
+  video_player: ^2.8.1
+  archive: ^3.4.10
+  # UI
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/media/
