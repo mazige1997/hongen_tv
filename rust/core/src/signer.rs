@@ -10,7 +10,6 @@
 
 use std::collections::BTreeMap;
 
-use crate::constants::APP_KEY_PRODUCTION;
 use crate::crypto::{java_url_encode, md5_hex, sha256_base64, sha256_hex};
 
 pub type Params = BTreeMap<String, String>;
@@ -119,6 +118,7 @@ pub fn build_signed_url(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::constants::APP_KEY_PRODUCTION;
     use crate::crypto::{java_url_encode, sha256_bytes};
 
     fn frag() -> String {

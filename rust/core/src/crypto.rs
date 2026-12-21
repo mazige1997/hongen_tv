@@ -184,7 +184,7 @@ pub fn aes_ecb_encrypt_hex(plaintext: &str, appid: &str) -> Result<String, Strin
             out.push(HEX_UPPER[(b & 0x0f) as usize] as char);
         }
     }
-    Ok(String::from_utf8(out).unwrap())
+    Ok(out.into_iter().collect())
 }
 
 const HEX_UPPER: &[u8; 16] = b"0123456789ABCDEF";

@@ -85,7 +85,8 @@ def gen_hosts() -> None:
         # re.findall with alternation returns tuples when >1 group; handle both
         hosts = []
         for v in re.finditer(r"'([^']*)'|null", body):
-            hosts.append(rust_str(v.group(1)) if v.group(1) is not None else "None")
+            # 表类型是 [Option<&str>; 3] —— 字符串必须包 Some(...)。
+            hosts.append("Some(%s)" % rust_str(v.group(1)) if v.group(1) is not None else "None")
         while len(hosts) < 3:
             hosts.append("None")
         rows.append("    (%s, [%s])," % (rust_str(module), ", ".join(hosts[:3])))
@@ -127,7 +128,7 @@ pub fn host_for(module: &str, env: Env) -> String {
         },
     };
     let mut host = chosen
-        .or_else(|| entry.map(|(_, h)| h[0]))
+        .or_else(|| entry.and_then(|(_, h)| h[0]))
         .unwrap_or(BASE_DEFAULT)
         .to_string();
     if !host.ends_with('/') {

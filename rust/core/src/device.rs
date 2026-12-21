@@ -141,7 +141,8 @@ mod tests {
         let now = ServerClock::now_seconds();
         c.calibrate(now - 100);
         assert!(c.calibrated);
-        assert!((c.timestamp() - (now + 100)).abs() <= 2);
+        // calibrate 后 timestamp 等于服务器时间(offset = 本地 - 服务器),即 now-100。
+        assert!((c.timestamp() - (now - 100)).abs() <= 2);
         c.calibrate(0);
         assert!(c.calibrated); // 非法值不改状态
     }

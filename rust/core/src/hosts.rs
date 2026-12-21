@@ -22,341 +22,345 @@ pub static MODULE_HOSTS: &[(&str, [Option<&str>; 3])] = &[
     (
         "account",
         [
-            "https://api.ihuman.com/",
-            "https://passport.ihumand.com/",
-            "https://passport-dev.dev.ihuman.com/",
+            Some("https://api.ihuman.com/"),
+            Some("https://passport.ihumand.com/"),
+            Some("https://passport-dev.dev.ihuman.com/"),
         ],
     ),
     (
         "account_foreign",
         [
-            "https://fapi.ihuman.com/",
-            "https://fapistg.ihumand.com/",
-            "https://fapi-dev.dev.ihuman.com/",
+            Some("https://fapi.ihuman.com/"),
+            Some("https://fapistg.ihumand.com/"),
+            Some("https://fapi-dev.dev.ihuman.com/"),
         ],
     ),
     (
         "account_sim",
         [
-            "https://api.ihuman.com/",
-            "https://passport.ihumand.com/",
-            "https://passport-dev.dev.ihuman.com/",
+            Some("https://api.ihuman.com/"),
+            Some("https://passport.ihumand.com/"),
+            Some("https://passport-dev.dev.ihuman.com/"),
         ],
     ),
     (
         "wx",
         [
-            "https://api.ihuman.com/",
-            "https://passport.ihumand.com/",
-            "https://10.3.246.58/",
+            Some("https://api.ihuman.com/"),
+            Some("https://passport.ihumand.com/"),
+            Some("https://10.3.246.58/"),
         ],
     ),
     (
         "short_url",
         [
-            "https://t.ihuman.com/",
-            "https://t.ihumand.com/",
-            "https://t.ihumand.com/",
+            Some("https://t.ihuman.com/"),
+            Some("https://t.ihumand.com/"),
+            Some("https://t.ihumand.com/"),
         ],
     ),
     (
         "abtest",
         [
-            "https://abtest.ihuman.com/",
-            "https://abtest.ihumand.com/",
-            "https://abtest.ihumand.com/",
+            Some("https://abtest.ihuman.com/"),
+            Some("https://abtest.ihumand.com/"),
+            Some("https://abtest.ihumand.com/"),
         ],
     ),
     (
         "operation",
         [
-            "https://appadapi.ihuman.com/",
-            "https://appadapi.ihumand.com/",
+            Some("https://appadapi.ihuman.com/"),
+            Some("https://appadapi.ihumand.com/"),
             None,
         ],
     ),
     (
         "upload",
         [
-            "https://avatar.ihuman.com/",
-            "https://avatarapi.ihumand.com/",
-            "https://10.3.246.56:8084/",
+            Some("https://avatar.ihuman.com/"),
+            Some("https://avatarapi.ihumand.com/"),
+            Some("https://10.3.246.56:8084/"),
         ],
     ),
     (
         "check_deviceid",
         [
-            "https://adapi.ihuman.com/",
-            "https://staging-adapi.ihumand.com/",
-            "https://staging-adapi.ihumand.com/",
+            Some("https://adapi.ihuman.com/"),
+            Some("https://staging-adapi.ihumand.com/"),
+            Some("https://staging-adapi.ihumand.com/"),
         ],
     ),
     (
         "report",
         [
-            "https://ad.ihuman.com/",
-            "https://staging-adapi.ihumand.com/",
-            "http://10.3.246.59:8099/",
+            Some("https://ad.ihuman.com/"),
+            Some("https://staging-adapi.ihumand.com/"),
+            Some("http://10.3.246.59:8099/"),
         ],
     ),
     (
         "oaid",
         [
-            "https://adapi.ihuman.com/",
-            "https://staging-adapi.ihumand.com/",
-            "https://staging-adapi.ihumand.com/",
+            Some("https://adapi.ihuman.com/"),
+            Some("https://staging-adapi.ihumand.com/"),
+            Some("https://staging-adapi.ihumand.com/"),
         ],
     ),
     (
         "cos",
         [
-            "https://cos.ihuman.com/",
-            "https://staging-api.ihumand.com/",
-            "http://dev-api.ihuman.com/",
+            Some("https://cos.ihuman.com/"),
+            Some("https://staging-api.ihumand.com/"),
+            Some("http://dev-api.ihuman.com/"),
         ],
     ),
     (
         "avatar_cos",
         [
-            "https://avatars.ihuman.com/",
-            "https://api-test.dev.ihuman.com/",
-            "https://api-test.dev.ihuman.com/",
+            Some("https://avatars.ihuman.com/"),
+            Some("https://api-test.dev.ihuman.com/"),
+            Some("https://api-test.dev.ihuman.com/"),
         ],
     ),
     ("data_sync", [None, None, None]),
     (
         "feedback",
         [
-            "https://fbservice.ihuman.com/",
-            "https://staging-api.ihumand.com/",
-            "https://staging-api.ihumand.com/",
+            Some("https://fbservice.ihuman.com/"),
+            Some("https://staging-api.ihumand.com/"),
+            Some("https://staging-api.ihumand.com/"),
         ],
     ),
     (
         "speech_upload",
         [
-            "https://vp.ihuman.com/v1/",
-            "https://voiceupload.ihumand.com/v1/",
-            "https://10.3.246.56:8084/file/v1/",
+            Some("https://vp.ihuman.com/v1/"),
+            Some("https://voiceupload.ihumand.com/v1/"),
+            Some("https://10.3.246.56:8084/file/v1/"),
         ],
     ),
     (
         "app_info",
         [
-            "https://appadrcmd.ihuman.com/",
-            "https://appadrcmd.ihumand.com/",
-            "https://10.3.246.56:8090/",
+            Some("https://appadrcmd.ihuman.com/"),
+            Some("https://appadrcmd.ihumand.com/"),
+            Some("https://10.3.246.56:8090/"),
         ],
     ),
     (
         "region",
         [
-            "https://region.ihuman.com/",
-            "https://api-test.dev.ihuman.com/ip_analysis/",
-            "https://api-test.dev.ihuman.com/ip_analysis/",
+            Some("https://region.ihuman.com/"),
+            Some("https://api-test.dev.ihuman.com/ip_analysis/"),
+            Some("https://api-test.dev.ihuman.com/ip_analysis/"),
         ],
     ),
     (
         "event",
         [
-            "https://appadapi.ihuman.com/",
-            "https://appadapi.ihumand.com/",
-            "https://appadapi.ihumand.com/",
+            Some("https://appadapi.ihuman.com/"),
+            Some("https://appadapi.ihumand.com/"),
+            Some("https://appadapi.ihumand.com/"),
         ],
     ),
     (
         "prepublish_switch",
         [
-            "https://appadapi.ihuman.com/",
-            "https://appadapi.ihumand.com/",
+            Some("https://appadapi.ihuman.com/"),
+            Some("https://appadapi.ihumand.com/"),
             None,
         ],
     ),
     (
         "recommend",
         [
-            "https://appadrcmd.ihuman.com/",
-            "https://appadrcmd.ihumand.com/",
-            "https://10.3.246.56:8090/",
+            Some("https://appadrcmd.ihuman.com/"),
+            Some("https://appadrcmd.ihumand.com/"),
+            Some("https://10.3.246.56:8090/"),
         ],
     ),
     (
         "ad_launch",
         [
-            "https://appadapi.ihumand.com/",
-            "https://appadapi.ihumand.com/",
-            "https://10.3.246.56:8090/",
+            Some("https://appadapi.ihumand.com/"),
+            Some("https://appadapi.ihumand.com/"),
+            Some("https://10.3.246.56:8090/"),
         ],
     ),
     (
         "ad_client",
         [
-            "https://ad.ihuman.com/",
-            "https://ad.ihumand.com/",
-            "http://10.3.246.59:8099/",
+            Some("https://ad.ihuman.com/"),
+            Some("https://ad.ihumand.com/"),
+            Some("http://10.3.246.59:8099/"),
         ],
     ),
     (
         "aircraft",
         [
-            "https://appadapi.ihuman.com/",
-            "https://appadapi.ihumand.com/",
+            Some("https://appadapi.ihuman.com/"),
+            Some("https://appadapi.ihumand.com/"),
             None,
         ],
     ),
     (
         "multi_aircraft",
         [
-            "https://appadrcmd.ihuman.com/",
-            "https://appadrcmd.ihumand.com/",
+            Some("https://appadrcmd.ihuman.com/"),
+            Some("https://appadrcmd.ihumand.com/"),
             None,
         ],
     ),
     (
         "benefit",
         [
-            "https://benefit.ihuman.com/v1/",
-            "https://benefit.ihumand.com/v1/",
-            "https://10.3.246.56:9003/v1/",
+            Some("https://benefit.ihuman.com/v1/"),
+            Some("https://benefit.ihumand.com/v1/"),
+            Some("https://10.3.246.56:9003/v1/"),
         ],
     ),
     (
         "broadcast",
         [
-            "https://broadcast.ihuman.com/",
-            "https://broadcast.ihumand.com/",
-            "https://broadcast.ihumand.com/",
+            Some("https://broadcast.ihuman.com/"),
+            Some("https://broadcast.ihumand.com/"),
+            Some("https://broadcast.ihumand.com/"),
         ],
     ),
     (
         "edu",
         [
-            "https://mp.ihuman.com/",
-            "https://pcenter.ihumand.com/",
-            "https://pcenter.ihumand.com/",
+            Some("https://mp.ihuman.com/"),
+            Some("https://pcenter.ihumand.com/"),
+            Some("https://pcenter.ihumand.com/"),
         ],
     ),
     (
         "edu_report",
         [
-            "https://progress.ihuman.com/",
-            "https://progress.ihumand.com/",
-            "https://10.3.246.58:8000/",
+            Some("https://progress.ihuman.com/"),
+            Some("https://progress.ihumand.com/"),
+            Some("https://10.3.246.58:8000/"),
         ],
     ),
     (
         "edu_hw",
         [
-            "https://huawei.ihuman.com/",
-            "https://huawei.ihumand.com/",
-            "https://10.3.246.56:9007/",
+            Some("https://huawei.ihuman.com/"),
+            Some("https://huawei.ihumand.com/"),
+            Some("https://10.3.246.56:9007/"),
         ],
     ),
     (
         "mall",
         [
-            "https://appadapi.ihuman.com/",
-            "https://appadapi.ihumand.com/",
-            "http://10.3.246.59:9014/",
+            Some("https://appadapi.ihuman.com/"),
+            Some("https://appadapi.ihumand.com/"),
+            Some("http://10.3.246.59:9014/"),
         ],
     ),
     (
         "privacy",
         [
-            "https://api.ihuman.com/",
-            "https://passport.ihumand.com/",
-            "https://passport-dev.dev.ihuman.com/",
+            Some("https://api.ihuman.com/"),
+            Some("https://passport.ihumand.com/"),
+            Some("https://passport-dev.dev.ihuman.com/"),
         ],
     ),
     (
         "privacy_foreign",
         [
-            "https://fapi.ihuman.com/",
-            "https://fapistg.ihumand.com/",
-            "https://13.58.107.81:443/",
+            Some("https://fapi.ihuman.com/"),
+            Some("https://fapistg.ihumand.com/"),
+            Some("https://13.58.107.81:443/"),
         ],
     ),
     (
         "privacy_hw",
         [
-            "https://huawei.ihuman.com/",
-            "https://huawei.ihumand.com/",
-            "https://10.3.246.56:9007/",
+            Some("https://huawei.ihuman.com/"),
+            Some("https://huawei.ihumand.com/"),
+            Some("https://10.3.246.56:9007/"),
         ],
     ),
     (
         "privacy_push",
         [
-            "https://pushapi.ihuman.com/",
-            "https://pushapi.ihumand.com/",
-            "https://pushapi.ihumand.com/",
+            Some("https://pushapi.ihuman.com/"),
+            Some("https://pushapi.ihumand.com/"),
+            Some("https://pushapi.ihumand.com/"),
         ],
     ),
     (
         "pay",
         [
-            "https://payapi.ihuman.com/",
-            "https://pay.ihumand.com/",
+            Some("https://payapi.ihuman.com/"),
+            Some("https://pay.ihumand.com/"),
             None,
         ],
     ),
     (
         "pay_foreign",
         [
-            "https://fpay.ihuman.com/",
-            "https://fpaystg.ihumand.com/",
+            Some("https://fpay.ihuman.com/"),
+            Some("https://fpaystg.ihumand.com/"),
             None,
         ],
     ),
     (
         "pay_h5",
         [
-            "https://ecapi.ihuman.com/",
-            "https://ecapi.ihumand.com/",
+            Some("https://ecapi.ihuman.com/"),
+            Some("https://ecapi.ihumand.com/"),
             None,
         ],
     ),
     (
         "check_update",
         [
-            "https://appadapi.ihuman.com/",
-            "https://config.ihumand.com/",
-            "https://10.3.246.56:8090/",
+            Some("https://appadapi.ihuman.com/"),
+            Some("https://config.ihumand.com/"),
+            Some("https://10.3.246.56:8090/"),
         ],
     ),
     (
         "batch_log",
         [
-            "https://logapi.ihuman.com/",
-            "https://log.ihumand.com/",
+            Some("https://logapi.ihuman.com/"),
+            Some("https://log.ihumand.com/"),
             None,
         ],
     ),
     (
         "pay_log",
         [
-            "https://payapi.ihuman.com/v1/",
-            "https://pay.ihumand.com/v1/",
+            Some("https://payapi.ihuman.com/v1/"),
+            Some("https://pay.ihumand.com/v1/"),
             None,
         ],
     ),
     (
         "black_config",
-        ["https://sdk.ihuman.com/", "https://sdk.ihumand.com/", None],
+        [
+            Some("https://sdk.ihuman.com/"),
+            Some("https://sdk.ihumand.com/"),
+            None,
+        ],
     ),
     (
         "config",
         [
-            "https://api.ihuman.com",
-            "https://api.ihuman.com",
-            "https://10.3.246.58/",
+            Some("https://api.ihuman.com"),
+            Some("https://api.ihuman.com"),
+            Some("https://10.3.246.58/"),
         ],
     ),
     (
         "pay_qr",
         [
-            "https://payapi.ihuman.com/",
-            "https://pay.ihumand.com/",
+            Some("https://payapi.ihuman.com/"),
+            Some("https://pay.ihumand.com/"),
             None,
         ],
     ),
@@ -376,7 +380,7 @@ pub fn host_for(module: &str, env: Env) -> String {
         },
     };
     let mut host = chosen
-        .or_else(|| entry.map(|(_, h)| h[0]))
+        .or_else(|| entry.and_then(|(_, h)| h[0]))
         .unwrap_or(BASE_DEFAULT)
         .to_string();
     if !host.ends_with('/') {
