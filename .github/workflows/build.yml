@@ -104,19 +104,26 @@ jobs:
           echo "--- 产物清单 ---"
           find "$APK_DIR" -maxdepth 1 -name '*.apk' -exec ls -lh {} +
 
-          APK32="$APK_DIR/app-armeabi-v7a-release.apk"
-          APK64="$APK_DIR/app-arm64-v8a-release.apk"
-          # universal 命名随 AGP 版本变化: app-universal-release.apk 或 app-release.apk
-          APKUNI="$APK_DIR/app-universal-release.apk"
-          if [ ! -f "$APKUNI" ]; then APKUNI="$APK_DIR/app-release.apk"; fi
+          # 文件名随 AGP 版本/签名状态变化(可能带 -unsigned 后缀),按 ABI 关键字 glob 匹配。
+          resolve_apk() {
+            local pattern="$1" match
+            match=$(find "$APK_DIR" -maxdepth 1 -name "$pattern" -type f | head -1)
+            printf '%s' "$match"
+          }
+          APK32=$(resolve_apk '*armeabi-v7a*.apk')
+          APK64=$(resolve_apk '*arm64-v8a*.apk')
+          # universal 排除 ABI 专属包: app-universal-release*.apk 或 app-release*.apk
+          APKUNI=$(find "$APK_DIR" -maxdepth 1 -name '*.apk' -type f \
+            ! -name '*armeabi-v7a*' ! -name '*arm64-v8a*' | head -1)
           COUNT=$(find "$APK_DIR" -maxdepth 1 -name '*.apk' | wc -l)
           if [ "$COUNT" -ne 3 ]; then
             echo "::error::期望 3 个 APK（v7a/arm64/universal），实得 $COUNT 个"
             exit 1
           fi
           for apk in "$APK32" "$APK64" "$APKUNI"; do
-            if [ ! -f "$apk" ]; then echo "::error::缺少 $apk"; exit 1; fi
+            if [ -z "$apk" ] || [ ! -f "$apk" ]; then echo "::error::未能定位某个 APK（v7a/arm64/universal）"; exit 1; fi
           done
+          echo "已定位: 32=$(basename "$APK32") 64=$(basename "$APK64") uni=$(basename "$APKUNI")"
 
           AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
           if [ ! -x "$AAPT2" ]; then
