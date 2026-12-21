@@ -57,7 +57,13 @@ class HomeViewModel : ViewModel() {
             val recommend = parseRecommend(recResult)
             val mall = parseMall(mallResult)
             val messages = parseMessages(msgResult)
-            val status = if (recommend.isEmpty() && mall.isEmpty()) "暂无内容（网络异常或服务端无数据）" else ""
+            // 游客模式: 内置动画/视频始终可看,不显示误导性的"网络异常"红字;
+            // 已登录但无数据才提示(此时可能是网络或服务端问题)。
+            val status = if (AppSession.isLoggedIn && recommend.isEmpty() && mall.isEmpty()) {
+                "暂无内容（网络异常或服务端无数据）"
+            } else {
+                ""
+            }
 
             _uiState.value = UiState(
                 recommend = recommend,

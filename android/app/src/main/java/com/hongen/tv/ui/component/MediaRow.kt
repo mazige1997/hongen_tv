@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -44,6 +45,9 @@ fun MediaRow(
     title: String? = null,
     startPadding: androidx.compose.ui.unit.Dp = 58.dp,
     endPadding: androidx.compose.ui.unit.Dp = 58.dp,
+    /** 卡片固定宽度 —— 对标 Jetcaster CardWidth.large=268dp;LazyRow item 无父宽约束,
+     *  必须用固定 width 而非 fillMaxWidth,否则坍缩成内容最小宽度(图标大小)。 */
+    cardWidth: androidx.compose.ui.unit.Dp = 240.dp,
     cardAspectRatio: Float = 16f / 9f,
     onItemSelected: (ContentItem) -> Unit = {},
     /** TV 首屏焦点兜底: 数据未到时遥控也有焦点。 */
@@ -91,6 +95,7 @@ fun MediaRow(
                             )
                         },
                         modifier = itemModifier
+                            .width(cardWidth)
                             .onFocusChanged { isFocused = it.isFocused }
                             .focusProperties { left = if (index == 0) FocusRequester.Cancel else FocusRequester.Default },
                     ) {
