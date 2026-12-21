@@ -328,11 +328,12 @@ pub fn to_response(body: &str, http_status: i32) -> Value {
     match serde_json::from_str::<Value>(body) {
         Ok(Value::Object(obj)) => {
             let code = parse_code(obj.get("code"));
-            let result = obj
-                .get("result")
-                .cloned()
-                .or_else(|| obj.get("data").cloned())
-                .unwrap_or(Value::Null);
+            // 等价 Dart `json['result'] ?? json['data']`: result 为 null 时也要回退到 data。
+            // 原实现用 cloned().or_else(): key 存在但值为 null 时不会回退,导致 data 丢失。
+            let result = match obj.get("result") {
+                Some(v) if !v.is_null() => v.clone(),
+                _ => obj.get("data").cloned().unwrap_or(Value::Null),
+            };
             let message = obj.get("message").map(value_as_string).unwrap_or_default();
             json!({ "code": code, "message": message, "result": result, "raw": Value::Object(obj) })
         }
@@ -388,6 +389,10 @@ mod tests {
         let r2 = to_response(r#"{"code":"0","data":[1,2]}"#, 200);
         assert_eq!(r2["code"], 0);
         assert_eq!(r2["result"][1], 2);
+
+        // result 显式为 null 时必须回退到 data (Dart ?? 语义)。
+        let r2b = to_response(r#"{"code":0,"result":null,"data":{"uid":42}}"#, 200);
+        assert_eq!(r2b["result"]["uid"], 42);
 
         let r3 = to_response("anything", 500);
         assert_eq!(r3["code"], -500);
