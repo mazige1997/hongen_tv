@@ -90,13 +90,13 @@ jobs:
           java -version
           rustc --version
           cargo --version
-          ./android/gradlew --version
+          bash ./android/gradlew --version
 
       - name: 写 local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
       - name: 构建 Release APK（含 Rust JNI 与 ABI 拆分）
-        run: ./android/gradlew -p android assembleRelease --no-daemon --stacktrace
+        run: bash ./android/gradlew -p android assembleRelease --no-daemon --stacktrace
 
       - name: 校验 3 个 APK 的包名/SDK/ABI/JNI 符号
         run: |
