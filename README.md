@@ -1,81 +1,93 @@
-# 洪恩识字 Android TV（Flutter）—— 协议还原实现
+# 洪恩识字 Android TV —— MD3 Compose + Rust
 
 基于对 `com.hongen.app.word` 4.5.3（iHuman SDK 6.7.87）的完整逆向还原，
-以 Flutter 实现 Android TV 客户端。全部协议逻辑（签名/加密/参数/112 端点/42 host）
-均来自设备 dump dex 的静态分析，并以真实服务器验证
-（`adapi.ihuman.com deviceid/check`：错签名拒 108 / 对签名 code=0）。
+以 **Jetpack Compose Material 3 for TV + Rust 协议核心** 重写 Android TV 客户端。
+全部协议逻辑（签名/加密/参数/112 端点/44 host）由 Rust 实现，UI 层仅做参数组装与结果展示。
 
-## 功能覆盖（对照原 app）
+> 原 Flutter 实现已归档到 `legacy_flutter/`（协议参考与对照基准），媒体资源迁入 `app/src/main/assets/media/`。
+> 本重构严格遵守 `E://build_app` 5 组官方示例的 API 用法，Rust 部分因官方示例未覆盖而联网查证。
 
-| 模块 | 还原内容 | 代码位置 |
+## 技术栈与官方示例对照
+
+| 层 | 实现 | 严格对标官方示例 |
 |---|---|---|
-| 参数签名 | 普通模式 base64(sha256(key切片+排序参数)) / 特殊模式 sha256(md5) / DSL URL 构造 | `lib/core/crypto/signer.dart` |
-| 字段加密 | safe=AES-ECB("1"*32)、password=RSA-PKCS1(1024bit 公钥) | `lib/core/crypto/{aes,rsa}_encryptor.dart` |
-| 网络客户端 | h5.a 方法分流 + c7.i 签名拦截语义 + z6.a 端点配置 + UA(c7.l) | `lib/core/network/net_client.dart` |
-| 端点表 | 112 个方法 / 47 接口类（自动提取自 dump dex） | `lib/core/constants/endpoints.dart` |
-| Host 表 | 42 模块 dev/staging/prod | `lib/core/constants/hosts.dart` |
-| 账户 | passlogin/smslogin/smsrequest/register/simple_register/thirdlogin/logout/改密/令牌刷新 | `lib/services/account_service.dart` |
-| 配置 | /currenttime 校准、v3/get_region、deviceid/check、get_app_info | `lib/services/config_service.dart` |
-| 运营弹窗 | 手动签名路径（sign_type=SDK，is_pad 签名后追加） | `lib/services/operation_service.dart` |
-| 支付/权益/商城/广播/同步/推荐 | 对应 v7/x7/t7/vg/jg/lh 接口 | `lib/services/content_services.dart` |
-| 语音评测 | 讯飞 appid=5f9a77d2、参数表、vp.ihuman.com/v1/upload 上传协议 | `lib/services/speech_service.dart` |
-| 本地存储 | SQLCipher 密钥（data_log/data_sync）+ MMKV 实例表 + 解析器 | `lib/core/storage/` |
-| 设备标识 | 36位 deviceid（uuid32+rand2+校验2, sum%256 XOR 0xFF） | `lib/core/device/device_identity.dart` |
-
-## TV 适配
-
-- **自适应分辨率**：以 1080p 为设计基准按高度比例缩放（`TvScale`），720p/1080p/4K 等比适配
-- **遥控操作**：方向键走 Flutter 默认焦点遍历；DPAD_CENTER/ENTER/BACK 在 `TvFocusable`
-  统一处理；焦点卡片自动放大+发光边框+滚动可见；登录页内置遥控数字键盘
-- **32/64 位自适应**：`app/build.gradle` 同时包含 `armeabi-v7a` + `arm64-v8a`，
-  可选按 ABI 拆分 APK（`splits.abi`），Flutter 引擎按设备 ABI 自选
-- **TV 清单**：`LEANBACK_LAUNCHER` + banner（320x180）+ 无触摸屏要求 + 横屏锁定
+| TV 主题/导航 | `androidx.tv:tv-material:1.0.0` + `NavHost` | `tv-samples/JetStreamCompose`: `MainActivity.kt` / `presentation/App.kt` / `Screens.kt` |
+| 内容卡片/焦点行 | `StandardCardContainer` + `Surface` + `LazyRow` + `FocusRequester.createRefs()` + `focusRestorer` | JetStreamCompose `common/MovieCard.kt` / `common/MoviesRow.kt` |
+| 遥控器 D-Pad | `handleDPadKeyEvents` (ACTION_UP 消费) | JetStreamCompose `utils/ModifierUtils.kt` |
+| 播放器 | `remember` 持有单一 `ExoPlayer` + `PlayerSurface` + `resizeWithContentScale` | JetStreamCompose `videoPlayer/components/RememberPlayer.kt` / `VideoPlayerScreen.kt`；Jetcaster tv `PlayerScreen.kt` |
+| ViewModel/状态 | `StateFlow` + `SharingStarted` 思路 + `collectAsStateWithLifecycle` | JetStreamCompose `HomeScreenViewModel.kt`；KMP `Fruitties/viewmodel/FruittieViewModel.kt` |
+| 主题色/排版 | `darkColorScheme` + `Typography(TextMotion.Animated)` | JetStreamCompose `presentation/theme/{Theme,Type,JetStreamFocusTheme}.kt` |
+| 性能 | `remember` 复用播放器/焦点请求器、`AnimatedContent`、IO 调度异步 | `performance-samples/JankStatsSample`；`adaptive-apps-samples/AdaptiveJetStream` |
+| Rust 协议核心 | 签名/AES/RSA/设备ID/端点表/HTTP | 官方示例未覆盖 → 联网核对 docs.rs (rsa 0.9 / aes 0.8 / ureq 2.12) |
 
 ## 目录结构
 
 ```
 hongen_tv/
-├── pubspec.yaml                 # dio/crypto/pointycastle/asn1lib/sqflite_sqlcipher...
-├── test/protocol_test.dart      # 协议正确性回归（对齐 python 参考实现）
-├── android/
-│   ├── app/build.gradle         # abiFilters armeabi-v7a+arm64-v8a, minSdk 21
-│   ├── app/src/main/AndroidManifest.xml   # LEANBACK_LAUNCHER / banner / 横屏
-│   └── app/src/main/kotlin/.../MainActivity.kt
-└── lib/
-    ├── main.dart
-    ├── core/
-    │   ├── constants/           # app_constants / endpoints(生成) / hosts(生成)
-    │   ├── crypto/              # signer / aes / rsa / digest_utils
-    │   ├── device/              # device_id + UA + ServerClock
-    │   ├── network/             # net_client / ih_response / general_params
-    │   └── storage/             # local_store / log_database(SQLCipher)
-    ├── services/                # account / config / operation / content / speech
-    ├── state/app_session.dart   # 全局会话
-    └── ui/                      # theme / dpad / widgets / screens
+├── rust/                        # Rust 协议核心
+│   ├── core/src/
+│   │   ├── crypto.rs            # md5/sha256/AES-ECB/RSA/Java URL 编码
+│   │   ├── signer.rs            # x6.a 双模式签名 + DSL URL 构造
+│   │   ├── device.rs            # 36 位 deviceid / UA / 服务器时钟
+│   │   ├── endpoints.rs         # 112 条端点表(脚本从 Dart 生成)
+│   │   ├── hosts.rs             # 44 模块 Host 表(脚本生成)
+│   │   └── net.rs               # IHNetClient: h5.a + c7.i + UA + IHResponse
+│   └── jni/src/lib.rs           # JNI 导出 (com.hongen.tv.core.NativeCore)
+├── android/app/src/main/java/com/hongen/tv/
+│   ├── MainActivity.kt          # ComponentActivity + setContent (官方模式)
+│   ├── HongenTvApplication.kt   # 全局会话初始化
+│   ├── core/NativeCore.kt       # JNI 门面 + IHResponse
+│   ├── core/Protocol.kt         # GeneralParams + IHClient
+│   ├── data/                    # 服务层 / 会话 / 模型
+│   └── ui/                      # 主题 / 组件 / 5 屏 / 导航
+├── app/src/main/assets/media/   # 3 个内置视频 + SVGA 图标
+├── legacy_flutter/              # 归档的 Flutter 实现(协议参考)
+├── scripts/gen_protocol.py      # 从 Dart 表生成 Rust 端点/Host 表
+└── .github/workflows/build.yml  # Rust 单测 + Gradle + 3 APK 校验 + Release
 ```
 
-## 运行
+## 协议语义（与 Flutter 版逐字节一致）
+
+- **签名**: 普通模式 `base64(sha256(key[2:6]+key[8:15]+key[10:13]+key[25:27]+sorted))`；
+  特殊模式 `sha256hex(md5hex(sorted))`。Rust 单元测试逐条对齐 `legacy_flutter/test/protocol_test.dart`。
+- **字段加密**: `safe/safemobile = AES-ECB-PKCS7("1"*32)`；`password = RSA/ECB/PKCS1(1024bit)`。
+- **流水线**: `h5.a` common3 并入 → `c7.i` 签名集合(通用参数可选 + unsigned 剔除 + sign 追加) → `c7.l` UA。
+- **表驱动**: 112 端点 + 44 Host 由 `scripts/gen_protocol.py` 机械生成，杜绝手抄偏差。
+- **JNI 安全**: 每个入口 `catch_unwind`，panic 降级为 null，Kotlin 侧回退。
+
+## 运行与编译
 
 ```bash
-cd hongen_tv
-flutter create --platforms=android .   # 如需重新生成平台胶水文件
-flutter pub get
-flutter run                             # 接 TV/盒子 或 TV 模拟器
-flutter build apk --release             # 产出 universal + 按 ABI 拆分 APK
+# 本地需 Android SDK (API 35 / NDK 25.2.9519653) + JDK 17 + Rust 工具链
+cd android && ./gradlew assembleRelease
+# 产物: app-armeabi-v7a-release.apk / app-arm64-v8a-release.apk / app-release.apk
+
+# Rust 协议回归（CI 自动执行）
+cd rust && cargo test -p hongen-core --release --locked
+
+# 重新生成协议表
+python scripts/gen_protocol.py
 ```
 
-## GitHub Actions 编译
+GitHub Actions: push main/master 或 `v*` 标签自动执行 Rust 单测 → Gradle 交叉编译 → 3 APK
+包名/ABI/JNI 符号校验 → Release 发布。
 
-`.github/workflows/build.yml` 提供完整 CI：
+## 功能覆盖
 
-- 触发：`main`/`master` 推送与 PR、`v*` 标签推送、手动 `workflow_dispatch`
-- 流程：Flutter 单测（协议回归）→ release 构建 → 3 个 APK 校验（包名 `com.hongen.tv`、
-  targetSdk 34、ABI/Flutter 库）→ Actions 产物上传 → 非 PR 时创建/更新 Release
-- 产物：`app-armeabi-v7a-release.apk`、`app-arm64-v8a-release.apk`、
-  `app-universal-release.apk`（位于 `build/app/outputs/flutter-apk/`）
-- 手动触发可指定 `release_tag` 与 `flutter_version`（默认 Flutter 3.24.5）
-- 仓库当前未提交 `android/gradlew` 与 `gradle-wrapper.jar`，工作流会自动用临时 Flutter
-  工程补齐，不会覆盖本项目自定义的 Gradle 配置；建议后续将这两个文件提交进仓库
+| 模块 | 实现 |
+|---|---|
+| 启动 | deviceId 持久化 → /currenttime 校准 → v3/get_region → 登录态路由 |
+| 登录 | 密码/短信双模式；Rust 完成 AES/RSA 加密；遥控数字键盘输入 |
+| 首页 | 内置动画/视频行 + 推荐/商城/权益 + 广播消息 + 刷新入口；焦点自动放大 |
+| 播放器 | ExoPlayer + PlayerSurface；确认播放/暂停、左右 ±10s、BACK 退出 |
+| 设置 | 设备ID/sessionId/渠道/SDK/地区/时间校准/登录态；退出登录/应用 |
+
+## 边界说明
+
+- 游戏玩法内容（Cocos2d-x Lua `.ihi`）属内容资源层，TV 端协议就绪但玩法需接入 Cocos 资源或 H5。
+- 第三方登录（微信/QQ）依赖其 SDK，保留 `/thirdlogin` 协议入口，需 SDK TV 支持后接入。
+- `appadapi` 域签名体系服务端仍返回 sign error（原样未解，运营弹窗走手工签名路径）。
+- SVGA 图标资源已随包携带，Compose 端以占位呈现，未复刻 Dart 版逐帧解析器。
 
 ## 与原 app 的对应关系
 

@@ -1,7 +1,6 @@
-name: Build Hongen TV Flutter & Publish Release
+name: Build Hongen TV (MD3 Compose + Rust) & Publish Release
 
-# 参考项目根目录 build.yml 的 CI 模式，改为适配 Flutter Android 工程：
-#   push/PR/dispatch 触发 -> 单测门禁 -> release 构建 -> APK 校验 -> 产物/Release 发布。
+# 由 Flutter 版 CI 迁移: rust-test(协议回归) -> Gradle + cargo 交叉编译 -> 3 APK 校验 -> Release。
 on:
   push:
     branches: [ main, master ]
@@ -15,11 +14,6 @@ on:
         required: false
         type: string
         default: ''
-      flutter_version:
-        description: 'Flutter 版本，留空使用默认 3.24.5'
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: write
@@ -28,181 +22,91 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FLUTTER_VERSION: ${{ inputs.flutter_version || '3.24.5' }}
-  FLUTTER_SUPPRESS_ANALYTICS: 'true'
-
 jobs:
-  flutter-test:
-    name: Flutter 单元测试
+  rust-test:
+    name: Rust 协议核心单元测试
     runs-on: ubuntu-latest
     steps:
-      - name: 检出代码
-        uses: actions/checkout@v4
-
-      - name: 设置 Flutter（${{ env.FLUTTER_VERSION }}）
-        uses: subosito/flutter-action@v2
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
         with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: 获取 Dart 依赖
-        run: flutter pub get
-
-      - name: 运行单元测试（协议回归）
-        run: flutter test
-
-      - name: 静态分析（提示，不阻断构建）
-        run: |
-          flutter analyze || echo "::warning::flutter analyze 报告问题（不阻断构建），详见日志"
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: ${{ runner.os }}-hongen-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-hongen-cargo-
+      - name: 协议回归测试（签名/加密/设备ID/端点表/Host）
+        run: cargo test -p hongen-core --release --locked
+        working-directory: rust
+      - name: JNI 桥接层类型检查
+        run: cargo check -p hongen-jni --locked
+        working-directory: rust
 
   build-release:
     name: 编译并发布 Release APK
     runs-on: ubuntu-latest
-    needs: flutter-test
+    needs: rust-test
     steps:
-      - name: 检出代码
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # AGP 7.4.2 + Gradle 7.6.3 使用 JDK 17；JDK 21 会导致 Gradle 启动失败。
-      - name: 设置 JDK 17
-        uses: actions/setup-java@v4
+      # 官方 JetStreamCompose 工具链 = AGP 8.8.2 / Kotlin 2.1.0 / Gradle 8.10.2 / JDK 17。
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: 设置 Flutter（${{ env.FLUTTER_VERSION }}）
-        uses: subosito/flutter-action@v2
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          targets: aarch64-linux-android,armv7-linux-androideabi
 
-      # 仓库未提交 pubspec.lock，缓存键用 pubspec.yaml；Gradle 缓存单独覆盖 wrapper 与插件解析产物。
-      - name: 缓存 Gradle 依赖与 Wrapper
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.yaml', 'android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-${{ env.FLUTTER_VERSION }}-
-            ${{ runner.os }}-gradle-
+            android/build/rust-target
+          key: ${{ runner.os }}-hongen-gradle-${{ hashFiles('android/**/*.gradle.kts', 'rust/Cargo.lock', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-hongen-gradle-
 
-      - name: 配置 Android SDK（compileSdk 34 / build-tools 34）
+      - name: 配置 Android SDK / NDK
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;25.2.9519653" > /dev/null
           else
-            echo "::warning::未找到 sdkmanager，使用 runner 预装的 Android SDK"
+            echo "::warning::未找到 sdkmanager，使用 runner 预装 Android SDK"
           fi
-          flutter config --android-sdk "$ANDROID_HOME"
-
-      # 当前仓库只有 gradle-wrapper.properties，缺 gradlew 与 gradle-wrapper.jar。
-      # 用临时 Flutter 工程补齐这两个文件，不覆盖项目自定义的 build.gradle/settings.gradle。
-      - name: 补齐 Gradle Wrapper
-        run: |
-          if [ -f android/gradlew ] && [ -f android/gradle/wrapper/gradle-wrapper.jar ]; then
-            echo "Gradle Wrapper 已存在，跳过补齐"
-            exit 0
-          fi
-          rm -rf /tmp/hongen-android-scaffold
-          flutter create --no-pub --platforms=android --project-name hongen_tv --org com.hongen /tmp/hongen-android-scaffold
-          mkdir -p android/gradle/wrapper
-          cp /tmp/hongen-android-scaffold/android/gradlew android/gradlew
-          chmod +x android/gradlew
-          cp /tmp/hongen-android-scaffold/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
-          echo "Gradle Wrapper 补齐完成"
-
-      - name: 写入 local.properties
-        run: |
-          FLUTTER_SDK="${FLUTTER_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")}"
-          mkdir -p android
-          {
-            echo "sdk.dir=$ANDROID_HOME"
-            echo "flutter.sdk=$FLUTTER_SDK"
-          } > android/local.properties
-          echo "flutter.sdk=$FLUTTER_SDK"
-
-      # Flutter SDK 的 included build（:gradle:compileGroovy）自带仓库配置，
-      # 直连 Maven Central 在 GitHub runner 上会 429。用 init script 给所有 build
-      # （含 included build）前置阿里云镜像，避免只改项目 build.gradle 不生效。
-      - name: 配置 Gradle 国内镜像
-        run: |
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/aliyun-mirror.gradle" <<'EOF'
-          def MIRROR = 'https://maven.aliyun.com/repository/public'
-          gradle.beforeSettings { settings ->
-            settings.pluginManagement.repositories {
-              maven { url MIRROR }
-            }
-          }
-          // allprojects 只覆盖主 build，覆盖不到 Flutter SDK included build(:gradle)。
-          // beforeProject 对每个 build(含 included build)的每个 project 触发，统一前置镜像。
-          gradle.beforeProject { project ->
-            project.buildscript.repositories {
-              maven { url MIRROR }
-            }
-            project.repositories {
-              maven { url MIRROR }
-            }
-          }
-          EOF
-          echo "Gradle 镜像 init script 已写入"
 
       - name: 环境信息
         run: |
           java -version
-          flutter --version
+          rustc --version
+          cargo --version
+          ./android/gradlew --version
 
-      - name: 获取 Dart 依赖
-        run: flutter pub get
+      - name: 写 local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
-      - name: 构建 Release APK（含 ABI 拆分与 universal）
-        # Maven Central 偶发 429；镜像已前置，失败时保留已下载缓存并退避重试，不清缓存。
+      - name: 构建 Release APK（含 Rust JNI 与 ABI 拆分）
+        run: ./android/gradlew -p android assembleRelease --no-daemon --stacktrace
+
+      - name: 校验 3 个 APK 的包名/SDK/ABI/JNI 符号
         run: |
-          ok=0
-          for attempt in 1 2 3; do
-            echo "::group::Flutter 构建 第 $attempt/3 次"
-            if flutter build apk --release; then
-              ok=1
-              echo "::endgroup::"
-              break
-            fi
-            echo "::endgroup::"
-            if [ "$attempt" -lt 3 ]; then
-              echo "::warning::第 $attempt 次构建失败，30 秒后退避重试（保留缓存）"
-              ./android/gradlew --stop > /dev/null 2>&1 || true
-              sleep 30
-            fi
-          done
-          if [ "$ok" -ne 1 ]; then
-            echo "::error::连续 3 次构建失败"
-            exit 1
-          fi
-
-      - name: 校验 3 个 APK 的包名、SDK 与 ABI
-        run: |
-          APK_DIR=build/app/outputs/flutter-apk
+          APK_DIR=android/app/build/outputs/apk/release
           echo "--- 产物清单 ---"
           find "$APK_DIR" -maxdepth 1 -name '*.apk' -exec ls -lh {} +
 
           APK32="$APK_DIR/app-armeabi-v7a-release.apk"
           APK64="$APK_DIR/app-arm64-v8a-release.apk"
-          # universal 包命名随工具链变化：旧版 app-universal-release.apk，
-          # Flutter 3.24 + AGP 8 下为 app-release.apk。按存在性自动探测。
-          APKUNI="$APK_DIR/app-universal-release.apk"
-          if [ ! -f "$APKUNI" ]; then APKUNI="$APK_DIR/app-release.apk"; fi
+          APKUNI="$APK_DIR/app-release.apk"
           COUNT=$(find "$APK_DIR" -maxdepth 1 -name '*.apk' | wc -l)
           if [ "$COUNT" -ne 3 ]; then
             echo "::error::期望 3 个 APK（v7a/arm64/universal），实得 $COUNT 个"
@@ -212,19 +116,16 @@ jobs:
             if [ ! -f "$apk" ]; then echo "::error::缺少 $apk"; exit 1; fi
           done
 
-          AAPT2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          AAPT2="$ANDROID_HOME/build-tools/35.0.0/aapt2"
           if [ ! -x "$AAPT2" ]; then
-            echo "::error::未找到 aapt2: $AAPT2"
-            exit 1
+            echo "::error::未找到 aapt2: $AAPT2"; exit 1
           fi
           check_badging() {
-            local apk="$1"
-            local info
+            local apk="$1" info pkg target
             info=$("$AAPT2" dump badging "$apk")
-            local pkg target
             pkg=$(printf '%s\n' "$info" | awk '/^package:/{print $2}' | sed "s/name='//;s/'//")
             target=$(printf '%s\n' "$info" | awk -F"'" '/^targetSdkVersion:/{print $2}')
-            if [ "$pkg" != "com.hongen.tv" ] || [ "$target" != "34" ]; then
+            if [ "$pkg" != "com.hongen.tv" ] || [ "$target" != "35" ]; then
               echo "::error::$(basename "$apk") 校验失败: package=$pkg targetSdk=$target"
               exit 1
             fi
@@ -233,28 +134,25 @@ jobs:
           for apk in "$APK32" "$APK64" "$APKUNI"; do check_badging "$apk"; done
 
           check_abi() {
-            local apk="$1" own_abi="$2"
-            local listing foreign
+            local apk="$1" own_abi="$2" listing foreign
             listing=$(unzip -Z1 "$apk")
             case "$listing" in
-              *"lib/$own_abi/libflutter.so"*|*"lib/$own_abi/libapp.so"*) ;;
-              *) echo "::error::$(basename "$apk") 缺少 $own_abi 的 Flutter/Dart 库"; exit 1 ;;
+              *"lib/$own_abi/libhongen_core.so"*) ;;
+              *) echo "::error::$(basename "$apk") 缺少 $own_abi/libhongen_core.so"; exit 1 ;;
             esac
-            foreign=$(printf '%s\n' "$listing" | grep -E '^lib/[^/]+/libflutter\.so$' | grep -v "^lib/$own_abi/" | head -1 || true)
+            foreign=$(printf '%s\n' "$listing" | grep -E '^lib/[^/]+/libhongen_core\.so$' | grep -v "^lib/$own_abi/" | head -1 || true)
             if [ -n "$foreign" ]; then
-              echo "::error::$(basename "$apk") 混入异 ABI: $foreign"
-              exit 1
+              echo "::error::$(basename "$apk") 混入异 ABI: $foreign"; exit 1
             fi
-            echo "OK  $(basename "$apk") -> $own_abi"
+            echo "OK  $(basename "$apk") -> $own_abi + JNI 符号就位"
           }
           check_abi "$APK32" armeabi-v7a
           check_abi "$APK64" arm64-v8a
-          # universal 同时含两个 ABI，单独校验，避免上面的异 ABI 规则误报。
           universal_listing=$(unzip -Z1 "$APKUNI")
           case "$universal_listing" in
-            *"lib/armeabi-v7a/libflutter.so"*)
+            *"lib/armeabi-v7a/libhongen_core.so"*)
               case "$universal_listing" in
-                *"lib/arm64-v8a/libflutter.so"*) echo "OK  universal -> 双 ABI" ;;
+                *"lib/arm64-v8a/libhongen_core.so"*) echo "OK  universal -> 双 ABI" ;;
                 *) echo "::error::universal 缺少 arm64-v8a"; exit 1 ;;
               esac ;;
             *) echo "::error::universal 缺少 armeabi-v7a"; exit 1 ;;
@@ -278,8 +176,8 @@ jobs:
       - name: 上传 APK 构建产物
         uses: actions/upload-artifact@v4
         with:
-          name: hongen-tv-release
-          path: build/app/outputs/flutter-apk/*.apk
+          name: hongen-tv-md3-rust
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -289,9 +187,9 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: 洪恩识字 TV ${{ steps.tag.outputs.tag }}
+          name: 洪恩识字 TV (MD3 Compose + Rust) ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: build/app/outputs/flutter-apk/*.apk
+          files: android/app/build/outputs/apk/release/*.apk

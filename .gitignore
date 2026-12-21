@@ -1,9 +1,21 @@
 .dart_tool/
 .packages
-build/
 .flutter-plugins
 .flutter-plugins-dependencies
 *.iml
 .idea/
 local.properties
 *.log
+
+# Gradle / Android
+.gradle/
+build/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/release/
+
+# Rust
+rust/target/
+**/*.so

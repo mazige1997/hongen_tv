@@ -1,0 +1,15 @@
+[package]
+name = "hongen-jni"
+description = "hongen-core 的 JNI 桥接层,产物 libhongen_core.so"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+name = "hongen_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+hongen-core = { path = "../core" }
+jni = "0.21"
+serde_json = "1.0"

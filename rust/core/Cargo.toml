@@ -1,0 +1,17 @@
+[package]
+name = "hongen-core"
+description = "洪恩识字 TV 协议核心(Rust):签名/加密/设备标识/端点表/HTTP 客户端"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = { version = "1.0", features = ["preserve_order"] }
+md-5 = "0.10"
+sha2 = "0.10"
+base64 = "0.22"
+aes = "0.8"
+cbc = { version = "0.1", features = ["block-padding"] }
+rsa = "0.9"
+rand = "0.8"
+ureq = { version = "2.12", default-features = true }
