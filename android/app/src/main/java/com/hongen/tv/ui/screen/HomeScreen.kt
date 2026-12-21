@@ -35,11 +35,15 @@ import com.hongen.tv.ui.theme.BrandTextSecondary
 fun HomeScreen(
     onPlay: (String, VideoSource) -> Unit,
     onSettings: () -> Unit,
+    onLogin: () -> Unit,
     viewModel: HomeViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // 观察登录态版本: 登录/登出后重组顶栏并重新加载账户相关内容(商城/权益)。
+    val authVersion by AppSession.authFlow
 
-    LaunchedEffect(Unit) { viewModel.load() }
+    // authVersion 在 AppSession.init 时已 >=1,首个 effect 即首次加载;登录/登出后自增触发重新加载。
+    LaunchedEffect(authVersion) { viewModel.load() }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶部栏 —— 对齐官方 DashboardTopBar 的 TabRow 思路（此处为品牌+设置/刷新入口）
@@ -49,11 +53,16 @@ fun HomeScreen(
         ) {
             Text("洪恩识字TV", color = BrandTextPrimary, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(16.dp))
-            Text(
-                if (AppSession.isLoggedIn) "UID ${AppSession.user?.uid}" else "未登录",
-                color = BrandTextSecondary,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (AppSession.isLoggedIn) {
+                Text(
+                    "UID ${AppSession.user?.uid}",
+                    color = BrandTextSecondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                // 游客模式: 登录是可选的账户入口,内容无需登录即可浏览。
+                Button(onClick = onLogin) { Text("登录", color = BrandTextPrimary) }
+            }
             if (AppSession.regionName.isNotBlank()) {
                 Spacer(Modifier.width(16.dp))
                 Text(AppSession.regionName, color = BrandTextSecondary, style = MaterialTheme.typography.bodySmall)

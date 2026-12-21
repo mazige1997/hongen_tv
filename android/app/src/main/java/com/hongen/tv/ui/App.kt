@@ -36,8 +36,10 @@ fun App(onBackPressed: () -> Unit) {
     ) {
         composable(route = Screens.Splash()) {
             SplashScreen(
-                onReady = { loggedIn ->
-                    navController.navigate(if (loggedIn) Screens.Home() else Screens.Login()) {
+                // 游客模式: 初始化完成后一律进首页,内容可直接浏览。
+                // 登录是用户主动选择(首页"登录"入口),不是启动门槛。
+                onReady = { _ ->
+                    navController.navigate(Screens.Home()) {
                         popUpTo(Screens.Splash()) { inclusive = true }
                     }
                 },
@@ -45,11 +47,8 @@ fun App(onBackPressed: () -> Unit) {
         }
         composable(route = Screens.Login()) {
             LoginScreen(
-                onLoggedIn = {
-                    navController.navigate(Screens.Home()) {
-                        popUpTo(Screens.Login()) { inclusive = true }
-                    }
-                },
+                // 登录成功后回首页(账户态),不是把首页踢出栈。
+                onLoggedIn = { navController.navigateUp() },
             )
         }
         composable(route = Screens.Home()) {
@@ -59,12 +58,14 @@ fun App(onBackPressed: () -> Unit) {
                     navController.navigate(Screens.Player.withArgs("video"))
                 },
                 onSettings = { navController.navigate(Screens.Settings()) },
+                onLogin = { navController.navigate(Screens.Login()) },
             )
         }
         composable(route = Screens.Settings()) {
             SettingsScreen(
+                // 退出登录后回首页游客态,不强制跳登录页。
                 onLoggedOut = {
-                    navController.navigate(Screens.Login()) {
+                    navController.navigate(Screens.Home()) {
                         popUpTo(Screens.Home()) { inclusive = true }
                     }
                 },

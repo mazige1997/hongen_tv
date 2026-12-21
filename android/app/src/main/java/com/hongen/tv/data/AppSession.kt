@@ -2,6 +2,8 @@ package com.hongen.tv.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
 import com.hongen.tv.core.GeneralParams
 import com.hongen.tv.core.IHClient
 import com.hongen.tv.core.NativeCore
@@ -37,6 +39,10 @@ object AppSession {
 
     val isLoggedIn: Boolean get() = user != null && user!!.uid > 0
 
+    /** 登录态版本号 —— Compose 观察它,登录/登出后触发首页重组刷新账户相关 UI。 */
+    private val _authVersion = mutableIntStateOf(0)
+    val authFlow: State<Int> get() = _authVersion
+
     /** 初始化: deviceId 持久化 / 客户端 / 服务 / 登录态恢复。 */
     fun init(context: Context) {
         if (initialized) return
@@ -57,6 +63,7 @@ object AppSession {
         prefs.getString(K_USER, null)?.takeIf { it.isNotBlank() }?.let { raw ->
             runCatching { UserSession.fromJson(JSONObject(raw)) }.getOrNull()?.let { user = it }
         }
+        _authVersion.intValue++
         initialized = true
     }
 
@@ -72,5 +79,6 @@ object AppSession {
         } else {
             prefs.edit().putString(K_USER, session.toJson().toString()).apply()
         }
+        _authVersion.intValue++ // 触发观察方(首页)重组,刷新登录态相关 UI。
     }
 }
