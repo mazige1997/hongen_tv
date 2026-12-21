@@ -340,7 +340,13 @@ pub fn to_response(body: &str, http_status: i32) -> Value {
             // b0<String>/b0<List> 端点 (get_mall_sku / batchupload 等返回裸内容)
             json!({ "code": 0, "message": "success", "result": other, "raw": Value::Null })
         }
-        Ok(_) | Err(_) => {
+        // 非 JSON 裸文本 (Dio ResponseType.json 解析失败时保留 data is String):
+        // 等价 Dart _toResponse 的 data is String 分支 —— code=0 / result=原文。
+        Err(_) => {
+            json!({ "code": 0, "message": "success", "result": body, "raw": Value::Null })
+        }
+        // 合法 JSON 但不是对象/字符串/数组 (裸数字/bool): Dart 走 IHResponse.from(null) => -1。
+        Ok(_) => {
             json!({ "code": -1, "message": "invalid json", "result": Value::Null, "raw": body })
         }
     }
