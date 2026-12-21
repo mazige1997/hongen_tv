@@ -115,10 +115,22 @@ android {
         vectorDrawables { useSupportLibrary = true }
     }
 
+    // 公开签名: keystore 和密码随仓库发布,任何人可用同一把签名覆盖安装。
+    // 与 new_tv 项目一致的公开签名模式 (keys 不保密)。
+    signingConfigs {
+        create("release") {
+            storeFile = file("keystore/hongen-tv-release.jks")
+            storePassword = "hongentv123456"
+            keyAlias = "hongentv"
+            keyPassword = "hongentv123456"
+        }
+    }
+
     buildTypes {
         debug { isMinifyEnabled = false }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

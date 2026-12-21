@@ -65,6 +65,10 @@ cd rust && cargo test -p hongen-core --release --locked
 GitHub Actions: push main/master 或 `v*` 标签自动执行 Rust 单测 → Gradle 交叉编译 → 3 APK
 包名/ABI/JNI 符号校验 → Release 发布。
 
+**签名**: release 使用仓库内公开密钥 `android/app/keystore/hongen-tv-release.jks`
+（alias `hongentv` / 密码 `hongentv123456`，与 new_tv 一样的公开签名模式）。
+任何人可用同一把签名覆盖安装，保证升级路径一致；keystore 与密码不保密。
+
 ## 功能覆盖
 
 | 模块 | 实现 |
