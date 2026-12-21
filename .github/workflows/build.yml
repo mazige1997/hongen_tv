@@ -1,6 +1,6 @@
 name: Build Hongen TV (MD3 Compose + Rust) & Publish Release
 
-# 由 Flutter 版 CI 迁移: rust-test(协议回归) -> Gradle + cargo 交叉编译 -> 3 APK 校验 -> Release。
+# Rust 协议单测 -> Gradle + cargo 交叉编译 -> 3 APK 校验 -> Release。
 on:
   push:
     branches: [ main, master ]

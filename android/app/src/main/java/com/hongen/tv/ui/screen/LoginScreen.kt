@@ -31,7 +31,7 @@ import com.hongen.tv.ui.theme.BrandPrimaryDim
 import com.hongen.tv.ui.theme.BrandTextPrimary
 import com.hongen.tv.ui.theme.BrandTextSecondary
 
-/** 登录页 —— 密码/短信双模式 + 遥控数字键盘（照搬 Flutter 交互路径）。 */
+/** 登录页 —— 密码/短信双模式 + 遥控数字键盘。 */
 @Composable
 fun LoginScreen(
     onLoggedIn: () -> Unit,

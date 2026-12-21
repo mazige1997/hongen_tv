@@ -7,7 +7,7 @@ import com.hongen.tv.core.IHClient
 import com.hongen.tv.core.NativeCore
 import org.json.JSONObject
 
-/** 全局会话 —— 等价 Flutter AppSession.I (IHSdkUtils 单例 + 登录态)。 */
+/** 全局会话 —— IHSdkUtils 单例 + 登录态。 */
 object AppSession {
     private const val PREFS = "hongen_tv"
     private const val K_DEVICE_ID = "device_id"

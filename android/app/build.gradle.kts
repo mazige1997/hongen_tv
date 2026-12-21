@@ -130,7 +130,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    // 与 Flutter 版一致: 产出 v7a / arm64 / universal 三个 APK。
+    // 产出 v7a / arm64 / universal 三个 APK。
     splits {
         abi {
             isEnable = true

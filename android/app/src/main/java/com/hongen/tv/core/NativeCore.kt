@@ -86,7 +86,7 @@ object NativeCore {
     }
 }
 
-/** 与 Flutter 版 IHResponse 等价的会话响应模型。 */
+/** 会话响应模型。 */
 data class IHResponse(
     val code: Int,
     val message: String,

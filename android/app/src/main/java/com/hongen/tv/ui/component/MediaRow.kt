@@ -46,7 +46,7 @@ fun MediaRow(
     endPadding: androidx.compose.ui.unit.Dp = 58.dp,
     cardAspectRatio: Float = 16f / 9f,
     onItemSelected: (ContentItem) -> Unit = {},
-    /** TV 首屏焦点兜底: 对齐 Flutter 版 autofocusFirst,数据未到时遥控也有焦点。 */
+    /** TV 首屏焦点兜底: 数据未到时遥控也有焦点。 */
     autofocusFirst: Boolean = false,
 ) {
     val (lazyRow, firstItem) = remember { FocusRequester.createRefs() }

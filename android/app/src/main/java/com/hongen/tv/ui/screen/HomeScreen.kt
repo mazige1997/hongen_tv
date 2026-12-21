@@ -30,7 +30,7 @@ import com.hongen.tv.ui.theme.BrandError
 import com.hongen.tv.ui.theme.BrandTextPrimary
 import com.hongen.tv.ui.theme.BrandTextSecondary
 
-/** 首页 —— 内容浏览 + 广播消息 + 运营入口（照搬 Flutter HomeScreen 信息架构）。 */
+/** 首页 —— 内容浏览 + 广播消息 + 运营入口。 */
 @Composable
 fun HomeScreen(
     onPlay: (String, VideoSource) -> Unit,

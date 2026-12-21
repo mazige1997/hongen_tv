@@ -1,4 +1,4 @@
-//! 参数签名 —— 逐行对应 legacy_flutter/lib/core/crypto/signer.dart (x6.a / c7.i / u6.k$h)。
+//! 参数签名 (x6.a / c7.i / u6.k$h)。
 //!
 //! 两种模式:
 //!  1. 普通 (special=false): sign = base64( sha256( key片段 + sorted_params ) )

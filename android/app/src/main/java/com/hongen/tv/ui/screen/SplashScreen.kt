@@ -27,7 +27,7 @@ import com.hongen.tv.ui.theme.BrandPrimary
 import com.hongen.tv.ui.theme.BrandTextPrimary
 import com.hongen.tv.ui.theme.BrandTextSecondary
 
-/** 启动页 —— 初始化序列 + 错误重试（重试按钮可聚焦,对应 Flutter TvFocusable）。 */
+/** 启动页 —— 初始化序列 + 错误重试（重试按钮可聚焦）。 */
 @Composable
 fun SplashScreen(
     onReady: (loggedIn: Boolean) -> Unit,

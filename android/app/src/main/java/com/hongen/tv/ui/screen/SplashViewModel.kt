@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-/** 启动初始化 —— 等价 Flutter SplashScreen._boot()。 */
+/** 启动初始化。 */
 class SplashViewModel : ViewModel() {
     data class UiState(
         val status: String = "初始化...",

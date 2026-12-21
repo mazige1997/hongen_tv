@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 val CardShape = ShapeDefaults.ExtraSmall
 val FocusBorderWidth = 3.dp
 
-// 品牌色 —— 与 Flutter 版 TvColors 逐值一致。
+// 品牌色。
 val BrandBackground = Color(0xFF171210)
 val BrandSurface = Color(0xFF241C18)
 val BrandSurfaceFocused = Color(0xFF3A2C24)

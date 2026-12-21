@@ -1,4 +1,4 @@
-//! 设备标识 / UA / 服务器时钟 —— 逐行对应 legacy_flutter/lib/core/device/device_identity.dart。
+//! 设备标识 / UA / 服务器时钟。
 
 use rand::Rng;
 

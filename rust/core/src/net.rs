@@ -1,4 +1,4 @@
-//! IHumanNetClient —— 逐行对应 legacy_flutter/lib/core/network/net_client.dart。
+//! IHumanNetClient —— HTTP 客户端与签名流水线。
 //! 真实流水线: h5.a (common3 并入) -> c7.i (签名集合/unsigned 剔除/sign 追加) -> c7.l (UA)。
 //! validateStatus 全放行: 非 2xx 也返回 IHResponse(code=-httpStatus) 而非抛异常。
 

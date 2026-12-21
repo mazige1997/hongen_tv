@@ -1,5 +1,5 @@
 //! 摘要 / 编码 / AES / RSA —— 逐行对应 Dart 版 lib/core/crypto/*。
-//! 所有输出与 Dart 协议回归测试 (legacy_flutter/test/protocol_test.dart) 一致。
+//! 所有输出均与协议回归测试断言一致。
 
 use aes::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
 use aes::Aes256;

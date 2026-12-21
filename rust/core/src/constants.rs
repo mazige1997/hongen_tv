@@ -1,4 +1,4 @@
-//! 全局常量 —— 全部来自逆向确证(legacy_flutter/lib/core/constants/app_constants.dart)。
+//! 全局常量 —— 全部来自逆向确证。
 
 pub const APP_ID: &str = "1";
 pub const APP_KEY_PRODUCTION: &str = "XEiZxtAXZVvL8yAiPVGe1jPYcazuhxx7";

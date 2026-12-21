@@ -63,14 +63,14 @@ data class UserSession(
     }
 }
 
-/** 首页内容条目 —— 对应 Flutter ContentItem。 */
+/** 首页内容条目。 */
 data class ContentItem(
     val title: String,
     val subtitle: String = "",
     val payload: Any? = null,
 )
 
-/** 视频来源 —— 对应 Flutter VideoSource 三态。 */
+/** 视频来源三态。 */
 sealed class VideoSource {
     data class Asset(val path: String) : VideoSource()
     data class Network(val url: String) : VideoSource()
