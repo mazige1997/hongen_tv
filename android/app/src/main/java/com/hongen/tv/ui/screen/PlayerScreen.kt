@@ -35,7 +35,7 @@ import com.hongen.tv.data.VideoSource
 import com.hongen.tv.ui.navigation.handleDPadKeyEvents
 
 /** 播放器实例 —— 照搬官方 JetStreamCompose/rememberPlayer.kt:
- * remember 持有单一 ExoPlayer,seek ±10s,裁剪缩放。
+ * remember 持有单一 ExoPlayer,seek 步进(官方 10ms),裁剪缩放。
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
@@ -54,7 +54,7 @@ fun rememberPlayer(context: Context) = remember {
         }
 }
 
-/** 播放页 —— 官方 PlayerSurface + D-pad 控制 (确认=播放/暂停,左右=±10s,BACK=退出)。 */
+/** 播放页 —— 官方 PlayerSurface + D-pad 控制 (确认=播放/暂停,左右=快进/快退,BACK=退出)。 */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun PlayerScreen(
@@ -116,7 +116,7 @@ fun PlayerScreen(
         )
         if (controlsVisible) {
             Text(
-                text = "确认=播放/暂停 · 左右=±10s · BACK=退出",
+                text = "确认=播放/暂停 · 左右=快进/快退 · BACK=退出",
                 color = androidx.compose.ui.graphics.Color.White,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),

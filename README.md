@@ -38,7 +38,7 @@ hongen_tv/
 │   ├── core/                    # JNI 门面 + 协议参数
 │   ├── data/                    # 服务层 / 会话 / 模型
 │   └── ui/                      # 主题 / 组件 / 5 屏 / 导航
-├── app/src/main/assets/media/   # 3 个内置视频 + SVGA 图标
+├── android/app/src/main/assets/media/  # 3 个内置视频 + SVGA 图标
 └── .github/workflows/build.yml  # Rust 单测 + Gradle + 3 APK 校验 + Release
 ```
 
@@ -72,7 +72,7 @@ GitHub Actions: push main/master 或 `v*` 标签自动执行 Rust 单测 → Gra
 | 启动 | deviceId 持久化 → /currenttime 校准 → v3/get_region → 登录态路由 |
 | 登录 | 密码/短信双模式；Rust 完成 AES/RSA 加密；遥控数字键盘输入 |
 | 首页 | 内置动画/视频行 + 推荐/商城/权益 + 广播消息 + 刷新入口；焦点自动放大 |
-| 播放器 | ExoPlayer + PlayerSurface；确认播放/暂停、左右 ±10s、BACK 退出 |
+| 播放器 | ExoPlayer + PlayerSurface；确认播放/暂停、左右快进/快退、BACK 退出 |
 | 设置 | 设备ID/sessionId/渠道/SDK/地区/时间校准/登录态；退出登录/应用 |
 
 ## 协议还原要点
