@@ -62,7 +62,7 @@ object AppSession {
 
     private fun fallbackDeviceId(): String {
         val chars = "0123456789abcdef"
-        return (0 until 36) { chars[(Math.random() * 16).toInt()] }.joinToString("")
+        return (0 until 36).map { chars[(Math.random() * 16).toInt()] }.joinToString("")
     }
 
     fun setUser(session: UserSession?) {
