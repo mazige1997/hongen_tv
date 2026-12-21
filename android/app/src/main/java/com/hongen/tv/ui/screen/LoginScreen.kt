@@ -11,9 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,9 +38,12 @@ fun LoginScreen(
     viewModel: LoginViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // 官方模式: 首个焦点按钮 LaunchedEffect(Unit) + requestFocus。
+    val firstFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { firstFocus.requestFocus() }
 
     if (state.loggedIn) {
-        androidx.compose.runtime.LaunchedEffect(Unit) { onLoggedIn() }
+        LaunchedEffect(Unit) { onLoggedIn() }
     }
 
     Row(modifier = Modifier.fillMaxSize()) {
@@ -53,6 +60,7 @@ fun LoginScreen(
             Spacer(Modifier.height(16.dp))
             Row {
                 Button(
+                    modifier = Modifier.focusRequester(firstFocus),
                     onClick = { viewModel.switchMode(false) },
                     colors = ButtonDefaults.colors(
                         containerColor = if (!state.smsMode) BrandPrimaryDim else MaterialTheme.colorScheme.surface,

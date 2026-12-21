@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.hongen.tv.data.ContentItem
+import com.hongen.tv.ui.navigation.focusOnInitialVisibility
 
 /**
  * 内容行 —— 照搬官方 JetStreamCompose/presentation/common/MoviesRow.kt:
@@ -43,10 +44,13 @@ fun MediaRow(
     title: String? = null,
     startPadding: androidx.compose.ui.unit.Dp = 58.dp,
     endPadding: androidx.compose.ui.unit.Dp = 58.dp,
-    aspectRatio: Float = 16f / 9f,
+    cardAspectRatio: Float = 16f / 9f,
     onItemSelected: (ContentItem) -> Unit = {},
+    /** TV 首屏焦点兜底: 对齐 Flutter 版 autofocusFirst,数据未到时遥控也有焦点。 */
+    autofocusFirst: Boolean = false,
 ) {
     val (lazyRow, firstItem) = remember { FocusRequester.createRefs() }
+    val firstFocusDone = remember { mutableStateOf(false) }
 
     Column(modifier = modifier.focusGroup()) {
         if (title != null) {
@@ -64,7 +68,15 @@ fun MediaRow(
             ) {
                 itemsIndexed(state, key = { _, item -> item.title + "#" + itHash(item) }) { index, item ->
                     var isFocused by remember { mutableStateOf(false) }
-                    val itemModifier = if (index == 0) Modifier.focusRequester(firstItem) else Modifier
+                    // 官方模式: 首个 item 挂 firstItem 供 focusRestorer 复用;
+                    // autofocusFirst 时用 onPlaced 焦点(与 firstItem 同一 requester,避免重复注册)。
+                    val itemModifier = if (index == 0) {
+                        if (autofocusFirst) {
+                            Modifier.focusOnInitialVisibility(firstFocusDone, firstItem)
+                        } else {
+                            Modifier.focusRequester(firstItem)
+                        }
+                    } else Modifier
                     MediaCard(
                         onClick = { lazyRow.saveFocusedChild(); onItemSelected(item) },
                         title = {
@@ -82,7 +94,7 @@ fun MediaRow(
                             .onFocusChanged { isFocused = it.isFocused }
                             .focusProperties { left = if (index == 0) FocusRequester.Cancel else FocusRequester.Default },
                     ) {
-                        PosterImage(item, Modifier.aspectRatio(aspectRatio).fillMaxWidth())
+                        PosterImage(item, Modifier.aspectRatio(cardAspectRatio).fillMaxWidth())
                     }
                 }
             }

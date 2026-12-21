@@ -17,9 +17,16 @@ object AppConstants {
 
 /** 账户业务流 —— 字段加密在 Rust 完成 (safe=AES, password=RSA)。 */
 class AccountService(private val client: IHClient) {
-    private fun encMobile(mobile: String): String = NativeCore.aesEncryptBase64(mobile, "1") ?: ""
+    /**
+     * JNI 返回 null 表示 Rust panic 已降级 —— 绝不静默发空字段(服务端会返回 sign error,
+     * 用户只看到"登录失败"而不知道是本地加密失败)。抛出明确异常由 ViewModel 捕获展示。
+     */
+    private fun encMobile(mobile: String): String =
+        NativeCore.aesEncryptBase64(mobile, "1")
+            ?: throw IllegalStateException("AES 加密失败(Rust 核心不可用)")
     private fun encPassword(password: String): String =
-        NativeCore.rsaEncryptBase64(password, AppConstants.PUBLIC_KEY_PRODUCTION) ?: ""
+        NativeCore.rsaEncryptBase64(password, AppConstants.PUBLIC_KEY_PRODUCTION)
+            ?: throw IllegalStateException("RSA 加密失败(Rust 核心不可用)")
 
     fun passwordLogin(mobile: String, password: String, agreePvc: Int = 1): IHResponse =
         client.callJson("account", "/passlogin", query = mapOf(

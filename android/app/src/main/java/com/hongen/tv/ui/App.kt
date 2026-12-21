@@ -68,7 +68,7 @@ fun App(onBackPressed: () -> Unit) {
                         popUpTo(Screens.Home()) { inclusive = true }
                     }
                 },
-                onExitApp = onBackPressed,
+                onBack = { navController.navigateUp() }, // 官方模式: 详情/设置页 BackHandler 逐层返回
             )
         }
         composable(

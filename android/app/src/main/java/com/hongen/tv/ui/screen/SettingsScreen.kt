@@ -1,5 +1,6 @@
 package com.hongen.tv.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
@@ -25,9 +25,10 @@ import com.hongen.tv.ui.theme.BrandTextSecondary
 @Composable
 fun SettingsScreen(
     onLoggedOut: () -> Unit,
-    onExitApp: () -> Unit,
+    onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    // 官方模式: 详情页 BackHandler(onBack) 逐层返回。
+    BackHandler(onBack = onBack)
     val info = listOf(
         "设备ID" to AppSession.gp.deviceId,
         "sessionId" to AppSession.gp.sessionId,
@@ -64,6 +65,6 @@ fun SettingsScreen(
             ) { Text("退出登录", color = BrandTextPrimary) }
             Spacer(Modifier.height(16.dp))
         }
-        Button(onClick = onExitApp) { Text("退出应用", color = BrandTextPrimary) }
+        Button(onClick = onBack) { Text("返回", color = BrandTextPrimary) }
     }
 }

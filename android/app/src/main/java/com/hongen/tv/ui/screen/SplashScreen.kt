@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,6 +34,8 @@ fun SplashScreen(
     viewModel: SplashViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val retryFocus = remember { FocusRequester() }
+    LaunchedEffect(state.error) { if (state.error != null) retryFocus.requestFocus() }
 
     LaunchedEffect(Unit) { viewModel.boot() }
     LaunchedEffect(state.done) {
@@ -56,7 +61,7 @@ fun SplashScreen(
             Spacer(Modifier.height(16.dp))
             Text(text = state.error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = { viewModel.boot() }) {
+            Button(onClick = { viewModel.boot() }, modifier = Modifier.focusRequester(retryFocus)) {
                 Text("重试", color = BrandTextPrimary)
             }
         }

@@ -70,6 +70,7 @@ fun HomeScreen(
                     title = "动画 · 视频",
                     items = builtInMedia(),
                     onItemSelected = { item -> handleMedia(item, onPlay) },
+                    autofocusFirst = true, // 首行兜底: 推荐数据未到时遥控也有焦点
                 )
                 if (state.messages.isNotEmpty()) {
                     Text(
