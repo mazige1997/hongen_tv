@@ -155,19 +155,8 @@ android {
         abortOnError = false
     }
 
-    applicationVariants.configureEach {
-        val variant = this
-        outputs.configureEach {
-            (this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl)?.let { impl ->
-                val abi = impl.getFilter("ABI")?.let { it as? com.android.build.gradle.internal.api.VariantOutputFilter }?.identifier
-                impl.outputFileName = if (abi != null) {
-                    "app-${abi}-release.apk"
-                } else {
-                    "app-release.apk"
-                }
-            }
-        }
-    }
+    // 输出文件使用 AGP splits 默认命名(app-<abi>-release.apk / app-universal-release.apk)。
+    // 不依赖 internal API 重命名,避免 AGP 版本差异导致配置期失败。
 }
 
 kotlin {
