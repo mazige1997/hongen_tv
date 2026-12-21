@@ -24,11 +24,13 @@ import androidx.tv.material3.Text
 import com.hongen.tv.data.AppSession
 import com.hongen.tv.data.ContentItem
 import com.hongen.tv.data.VideoSource
+import com.hongen.tv.ui.component.AppBackground
 import com.hongen.tv.ui.component.Loading
 import com.hongen.tv.ui.component.MediaRow
 import com.hongen.tv.ui.theme.BrandError
 import com.hongen.tv.ui.theme.BrandTextPrimary
 import com.hongen.tv.ui.theme.BrandTextSecondary
+import com.hongen.tv.ui.theme.TvSpacing
 
 /** 首页 —— 内容浏览 + 广播消息 + 运营入口。 */
 @Composable
@@ -48,7 +50,10 @@ fun HomeScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         // 顶部栏 —— 对齐官方 DashboardTopBar 的 TabRow 思路（此处为品牌+设置/刷新入口）
         Row(
-            modifier = Modifier.padding(horizontal = 48.dp, vertical = 16.dp),
+            modifier = Modifier.padding(
+                horizontal = TvSpacing.overscanHorizontal,
+                vertical = TvSpacing.overscanVertical,
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("洪恩识字TV", color = BrandTextPrimary, style = MaterialTheme.typography.titleLarge)
@@ -85,7 +90,7 @@ fun HomeScreen(
                     Text(
                         "消息: ${state.messages.take(2).joinToString(" | ")}",
                         color = BrandTextSecondary,
-                        modifier = Modifier.padding(horizontal = 58.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = TvSpacing.overscanHorizontal, vertical = 8.dp),
                     )
                 }
                 if (state.recommend.isNotEmpty()) {
@@ -108,7 +113,7 @@ fun HomeScreen(
                     Text(
                         state.status,
                         color = BrandError,
-                        modifier = Modifier.padding(horizontal = 58.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = TvSpacing.overscanHorizontal, vertical = 8.dp),
                     )
                 }
                 if (state.loading) Loading(Modifier.height(60.dp))

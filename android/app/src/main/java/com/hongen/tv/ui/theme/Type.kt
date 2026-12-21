@@ -56,4 +56,17 @@ val Typography = Typography(
         fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal,
         textMotion = TextMotion.Animated,
     ),
+    // 补齐官方 JetStream Typography 的 label 系列(此前缺失,导致 label 回退到默认样式)。
+    labelLarge = TextStyle(
+        fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium,
+        textMotion = TextMotion.Animated,
+    ),
+    labelMedium = TextStyle(
+        fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium,
+        textMotion = TextMotion.Animated,
+    ),
+    labelSmall = TextStyle(
+        fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium,
+        textMotion = TextMotion.Animated,
+    ),
 )

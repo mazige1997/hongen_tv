@@ -40,6 +40,7 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.hongen.tv.ui.component.AppBackground
 import com.hongen.tv.ui.theme.BrandBackground
 import com.hongen.tv.ui.theme.BrandError
 import com.hongen.tv.ui.theme.BrandPrimary
@@ -47,6 +48,7 @@ import com.hongen.tv.ui.theme.BrandSurfaceFocused
 import com.hongen.tv.ui.theme.BrandTextPrimary
 import com.hongen.tv.ui.theme.BrandTextSecondary
 import com.hongen.tv.ui.theme.CardShape
+import com.hongen.tv.ui.theme.TvSpacing
 
 /**
  * 登录页 —— 严格对照官方示例的 TV UI 范式:
@@ -71,22 +73,13 @@ fun LoginScreen(
         LaunchedEffect(Unit) { onLoggedIn() }
     }
 
-    // 背景: Jetcaster tv BackgroundContainer 的渐变 scrim 思路(不依赖远程封面图)。
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(BrandBackground, BrandSurfaceFocused, BrandBackground),
-                ),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
+    // 背景: 全 app 统一的品牌渐变(AppBackground,对标 Jetcaster BackgroundContainer)。
+    AppBackground {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                // TV 1080p 安全区(overscan): 官方 OverScanMargin 左右 48dp / 上下 24dp。
-                .padding(horizontal = 64.dp, vertical = 32.dp),
+                // TV 1080p 安全区(overscan): 统一 TvSpacing,对齐 JetStream ParentPadding。
+                .padding(TvSpacing.pagePadding),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

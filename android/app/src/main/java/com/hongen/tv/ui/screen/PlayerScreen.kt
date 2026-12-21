@@ -32,6 +32,7 @@ import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.hongen.tv.data.VideoSource
+import com.hongen.tv.ui.component.CinematicScrim
 import com.hongen.tv.ui.navigation.handleDPadKeyEvents
 
 /** 播放器实例 —— 照搬官方 JetStreamCompose/rememberPlayer.kt:
@@ -108,18 +109,20 @@ fun PlayerScreen(
                 ),
         )
 
+        // 官方 CinematicBackground scrim: 保证标题/提示在亮色视频上可读。
+        CinematicScrim()
         Text(
             text = title,
             color = androidx.compose.ui.graphics.Color.White,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.align(Alignment.TopStart).padding(24.dp),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.align(Alignment.TopStart).padding(48.dp),
         )
         if (controlsVisible) {
             Text(
                 text = "确认=播放/暂停 · 左右=快进/快退 · BACK=退出",
                 color = androidx.compose.ui.graphics.Color.White,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(48.dp),
             )
         }
     }
